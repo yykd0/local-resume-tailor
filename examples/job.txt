@@ -1,0 +1,3 @@
+Fictional placement: operations analytics intern
+Compare delivery forecasts with observed outcomes.
+Use SQL to identify missing temperature readings and explain findings to shift leads.

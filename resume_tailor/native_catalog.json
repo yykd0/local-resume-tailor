@@ -1,0 +1,82 @@
+{
+  "folio-portrait": {
+    "sha256": "b37bdc0f47d7ac3a8314cdbab9da09fac4ab03c1d409745e6bc606ce08969497",
+    "name": "酒红刊首 · 居中肖像"
+  },
+  "transaction-register": {
+    "sha256": "0358db8f5ed5721d47ba9da8ba1e257dbe8035059b87750f55d54d16e39e7810",
+    "name": "深蓝账簿 · 项目清单"
+  },
+  "tech-atlas": {
+    "sha256": "956115c9094552f486b9d15816e152b035500deb8c5101410221ae1b44331d03",
+    "name": "松绿索引 · 技术与项目"
+  },
+  "career-thread": {
+    "sha256": "22e5649301718d0982c819eaab7b096491eabff7ac39b761f3cc2cddf943d66a",
+    "name": "铜色年表 · 纵向经历"
+  },
+  "competency-notes": {
+    "sha256": "6821f42dba78b060fba2d43f5e723e8a22eb4e9d04058b3092bfaa69d8b6c89e",
+    "name": "靛色编号 · 能力案例"
+  },
+  "campus-pairs": {
+    "sha256": "140ff17b844df610f0d5544c2b0313ad5b25d3b08d078c1a1e9c7f5ddc9781c8",
+    "name": "双页签 · 校招项目"
+  },
+  "side-folio": {
+    "sha256": "b24bd71d7254ffc23efb2deee0f37f4cb0e43ea62cabac06085d1e91eec04a00",
+    "name": "灰青边栏 · 专业档案"
+  },
+  "black-masthead": {
+    "sha256": "a42cb9fd57ba589dfa3f5f55e27f9ede365b20329c928b3cbb2c24becbfc4898",
+    "name": "咨询运营 · 黑白分区"
+  },
+  "engineering-skills": {
+    "sha256": "7d5e24c32186d3312d2a9679eb0eb9e99c18b576d859c001210e5ecd7cbcc2f1",
+    "name": "技术产品 · 主栏项目"
+  },
+  "photo-header": {
+    "sha256": "4a236cb2a874e8bc756c253d976ea6eff316df35753c388d8fe84385a309cb02",
+    "name": "标准照横排"
+  },
+  "interim-projects": {
+    "sha256": "18718132761f98378c3ca645ef2708770ba649765bd19b151b5532b61e0bec4d",
+    "name": "深色项目履历"
+  },
+  "global-career": {
+    "sha256": "6050735169195db430554abc93e929fad8d1ffe28007d4575b8e0104cc6f5c4f",
+    "name": "国际业务时间轴"
+  },
+  "ceo-profile": {
+    "sha256": "2815de1b314d49427a9d7f4f1d3d6ea00b04dadf86d5a6f017d0bf0411b50b02",
+    "name": "管理摘要侧页"
+  },
+  "g12": {
+    "sha256": "cb391ecceed9cbb093f25364c586ecfe8ee9b7bbda8c0a6c14142940a699f6ea",
+    "name": "右栏技能档案"
+  },
+  "TimelessResume": {
+    "sha256": "3d55c802e394ffc7119b1f38f03651669cbe000121271fe7584259e1716756ae",
+    "name": "中文编年履历"
+  },
+  "enhancv-stack": {
+    "sha256": "5a4639cc5ff01744739c0d320cde4c9b52ae41ea01e1eca6532bf789ec1e31b9",
+    "name": "居中分节长文"
+  },
+  "field-grid": {
+    "sha256": "3e43637c1392e5a0cdf600cd6365f38b613005128db6c1f3f0578af3ba42272a",
+    "name": "钴蓝实验页 · 数据与验证"
+  },
+  "margin-fellow": {
+    "sha256": "3ce8db23d37c8d389fbd0ad3dcb6cd2fd5d604747aa85374132b0dfb48cef26e",
+    "name": "书页旁注 · 研究与咨询"
+  },
+  "vermilion-lead": {
+    "sha256": "88825d4c63b7e8a587f3fb910a3dbda7eab2a435ea33084419291dbbfd279d16",
+    "name": "朱砂题签 · 校园领导力"
+  },
+  "pine-spine": {
+    "sha256": "37cfb23c8588a7bdc71f3233933e6705d2e2ea1d88ab2553c85281da0c4454a6",
+    "name": "松绿书脊 · 学业与实践"
+  }
+}

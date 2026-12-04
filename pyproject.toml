@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-resume-tailor"
+version = "1.0.0"
+description = "Local-first bilingual resume customization, editable Word layouts and optional Gemini review"
+requires-python = ">=3.10"
+dependencies = ["python-docx>=1.1,<2", "pypdf>=5.9,<8", "Pillow>=10,<13"]
+license = {text = "MIT"}
+readme = "README.md"
+
+[project.scripts]
+resume-tailor = "resume_tailor.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["resume_tailor*"]
+
+[tool.setuptools.package-data]
+resume_tailor = ["native_catalog.json", "prompts/*.txt"]

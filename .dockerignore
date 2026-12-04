@@ -1,0 +1,12 @@
+**
+!README.md
+!LICENSE
+!pyproject.toml
+!resume_tailor/
+!resume_tailor/*.py
+!resume_tailor/native_catalog.json
+!resume_tailor/prompts/
+!resume_tailor/prompts/*.txt
+!examples/
+!examples/master.json
+!examples/job.txt

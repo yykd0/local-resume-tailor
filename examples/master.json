@@ -1,0 +1,75 @@
+{
+  "name": "Example Candidate",
+  "contact": "Example City | candidate@example.com",
+  "sections": [
+    {
+      "title": "Education",
+      "kind": "edu",
+      "entries": [
+        {
+          "title": "Example Institute",
+          "subtitle": "MSc, Applied Analytics",
+          "date": "2025–2027",
+          "bullets": [
+            "Coursework includes sampling and experimental design."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Experience",
+      "kind": "exp",
+      "entries": [
+        {
+          "title": "Fictional Orchard Cooperative",
+          "subtitle": "Operations intern",
+          "date": "2025",
+          "bullets": [
+            "Documented weekly dispatch procedures for shift leads.",
+            "Compared harvest forecasts with actual deliveries and flagged missing measurements."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Projects",
+      "kind": "project",
+      "entries": [
+        {
+          "title": "Cold-chain reporting",
+          "subtitle": "Course project",
+          "date": "2025",
+          "bullets": [
+            "Built a SQL report to identify missing temperature readings in a simulated delivery dataset."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Campus leadership",
+      "kind": "lead",
+      "entries": [
+        {
+          "title": "Student Field Club",
+          "subtitle": "Volunteer coordinator",
+          "date": "2024",
+          "bullets": [
+            "Planned observation shifts and introduced a shared handover note."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Skills",
+      "kind": "skills",
+      "entries": [
+        {
+          "title": "Analysis",
+          "bullets": [
+            "SQL, spreadsheets and experimental design."
+          ]
+        }
+      ]
+    }
+  ]
+}
