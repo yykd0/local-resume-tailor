@@ -1,0 +1,45 @@
+name: Import verified release sources
+on: workflow_dispatch
+jobs:
+  publish:
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore audited public Git objects
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import base64, hashlib, json, os, pathlib, subprocess, urllib.request
+          expected = '66eff94e600f5fe250c74261f7c6d5b14f3be37c'
+          api = os.environ['GITHUB_API_URL'] + '/repos/' + os.environ['GITHUB_REPOSITORY'] + '/git/'
+          def get(path):
+              req = urllib.request.Request(api + path, headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN']})
+              with urllib.request.urlopen(req) as response:
+                  return json.load(response)
+          tree = get('trees/' + expected + '?recursive=1')
+          assert tree['sha'] == expected and not tree['truncated']
+          files = [item for item in tree['tree'] if item['type'] == 'blob']
+          assert len(files) == 24
+          for item in files:
+              path = pathlib.Path(item['path'])
+              assert item['mode'] == '100644' and not path.is_absolute() and '..' not in path.parts and '.git' not in path.parts
+              if path.parts[0] == '.github':
+                  assert path.as_posix() == '.github/workflows/check.yml'
+                  continue
+              blob = get('blobs/' + item['sha'])
+              content = base64.b64decode(blob['content'])
+              oid = subprocess.check_output(['git', 'hash-object', '--stdin'], input=content).decode().strip()
+              assert oid == item['sha']
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_bytes(content)
+              subprocess.run(['git', 'add', '--', str(path)], check=True)
+      - name: Commit project files with the project's public identity
+        run: |
+          git config user.name 'Local Resume Tailor contributors'
+          git config user.email 'contributors@local-resume-tailor.invalid'
+          git commit -m 'Publish the local-first resume tailoring toolkit'
+          git push origin HEAD:main
