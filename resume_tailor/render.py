@@ -109,11 +109,12 @@ def convert(word, stage):
             raise ValueError("LibreOffice could not export a PDF")
 
 
-def build(master_path, master, template, source, photo, out, max_pages):
+def build(master_path, master, template, source, photo, out, max_pages, config=None):
     validate(master)
     if max_pages < 1:
         raise ValueError("max-pages must be positive")
-    if template not in BUILTINS and template not in CATALOG:
+    config = config or {}
+    if template not in BUILTINS and template not in CATALOG and template != "placeholder" and template not in config.get("templates", {}):
         raise ValueError("Unknown layout")
     if template in CATALOG and (not source or digest(source) != CATALOG[template]["sha256"]):
         raise ValueError("Supply the matching local template original; see templates")
@@ -123,9 +124,12 @@ def build(master_path, master, template, source, photo, out, max_pages):
         word = stage / "resume.docx"
         if template in BUILTINS:
             original(master, template, photo, word)
-        else:
+        elif template in CATALOG:
             from .native_word_binding import fill_native
             fill_native(source, template, master, word, photo)
+        else:
+            from .template_adapters import render_external
+            render_external(config, template, master, source, photo, word)
         convert(word, stage)
         pdf = word.with_suffix(".pdf")
         pages = pdf_text(pdf)

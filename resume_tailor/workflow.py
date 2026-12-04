@@ -2,13 +2,9 @@
 import base64
 from copy import deepcopy
 import json
-import os
 from pathlib import Path
 import re
 import secrets
-from urllib.error import HTTPError
-from urllib.parse import quote
-from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .core import digest, export_pair, normalized, pdf_text, read, save, validate, verify_text
 from .sentences import sentence_locations, sentence_rows
@@ -18,34 +14,15 @@ def prompt(name):
     return (Path(__file__).with_name("prompts") / (name + ".txt")).read_text(encoding="utf-8")
 
 
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, *args):
-        return None
+from .providers import generate, identity, load_config
 
 
 def gemini(instruction, parts):
-    key, model = os.getenv("GEMINI_API_KEY"), os.getenv("GEMINI_MODEL")
-    if not key or not model:
-        raise ValueError("Set GEMINI_API_KEY and GEMINI_MODEL for this optional online step")
-    if not re.fullmatch(r"[\w.-]+", model):
-        raise ValueError("Specify a Gemini model ID without a path")
-    body = {"systemInstruction": {"parts":[{"text":instruction}]},
-            "contents":[{"role":"user", "parts":parts}], "generationConfig":{"responseMimeType":"application/json"}}
-    url = "https://generativelanguage.googleapis.com/v1beta/models/" + quote(model) + ":generateContent"
-    req = Request(url, json.dumps(body, ensure_ascii=False).encode(), {"Content-Type":"application/json", "x-goog-api-key":key})
-    try:
-        with build_opener(NoRedirect()).open(req,timeout=300) as reply:
-            raw = json.load(reply)
-    except HTTPError as error:
-        raise ValueError(f"Gemini returned HTTP {error.code}") from None
-    candidates = raw.get("candidates", [])
-    if len(candidates) != 1 or candidates[0].get("finishReason") != "STOP":
-        raise ValueError("Incomplete model response")
-    text = "".join(p.get("text","") for p in candidates[0]["content"]["parts"] if not p.get("thought"))
-    answer = json.loads(text)
-    if not isinstance(answer, dict):
-        raise ValueError("Expected a JSON object")
-    return answer
+    return generate({}, "default", instruction, parts)
+
+
+def ask(config, role, instruction, parts):
+    return generate(config, role, instruction, parts) if config else gemini(instruction, parts)
 
 
 def terms(text):
@@ -56,7 +33,7 @@ def terms(text):
     return set(words) - {"the","and","with","for","to","of","in","a","an"}
 
 
-def tailor(master_path, jd, folder, online=False):
+def tailor(master_path, jd, folder, online=False, config=None):
     master = validate(read(master_path))
     job = jd.read_text(encoding="utf-8-sig").strip()
     if not job:
@@ -64,7 +41,7 @@ def tailor(master_path, jd, folder, online=False):
     rows = sentence_rows(master)
     if online:
         body = {"master":master, "job":job, "sentences":rows}
-        answer = gemini(prompt("tailor"), [{"text":json.dumps(body,ensure_ascii=False)}])
+        answer = ask(config,"tailor",prompt("tailor"), [{"text":json.dumps(body,ensure_ascii=False)}])
         plan = answer["requirements"]
         if not isinstance(plan,list) or not plan:
             raise ValueError("The draft needs a job analysis")
@@ -88,7 +65,8 @@ def tailor(master_path, jd, folder, online=False):
             plan.append({"jd_phrase":requirement, "candidate_evidence_ids":hits})
     def write(stage):
         save(stage/"master.json",draft)
-        save(stage/"analysis.json",{"mode":"gemini" if online else "offline_word_overlap",
+        save(stage/"analysis.json",{"mode":"ai" if online else "offline_word_overlap",
+                                   "model":identity(config or {}, "tailor") if online else None,
                                    "source_master":digest(master_path),"jd":digest(jd),"requirements":plan})
     export_pair(folder,write)
 
@@ -133,7 +111,7 @@ def check_review(answer, master, job):
         raise ValueError("Incomplete structural review")
 
 
-def review(master_path,pdf,jd,output,analysis=None):
+def review(master_path,pdf,jd,output,analysis=None,config=None):
     master=validate(read(master_path))
     job=jd.read_text(encoding="utf-8-sig").strip()
     if not job: raise ValueError("Empty job description")
@@ -144,9 +122,9 @@ def review(master_path,pdf,jd,output,analysis=None):
         data["analysis"]=read(analysis)
         if data["analysis"].get("jd") != digest(jd):
             raise ValueError("Analysis belongs to a different job")
-    answer=gemini(prompt("review"),[{"text":json.dumps(data,ensure_ascii=False)}])
+    answer=ask(config,"review",prompt("review"),[{"text":json.dumps(data,ensure_ascii=False)}])
     check_review(answer,master,job)
-    save(output,{"master":digest(master_path),"pdf":digest(pdf),"jd":digest(jd),"model":os.environ["GEMINI_MODEL"],"review":answer})
+    save(output,{"master":digest(master_path),"pdf":digest(pdf),"jd":digest(jd),"model":identity(config or {}, "review"),"review":answer})
 
 
 def apply_review(master_path,receipt,accepted,output):
@@ -192,7 +170,7 @@ def check_round(answer,job,texts):
         raise ValueError("Missing overall judgment")
 
 
-def compare(baseline,final,jd,output):
+def compare(baseline,final,jd,output,config=None):
     job=jd.read_text(encoding="utf-8-sig").strip()
     if not job:raise ValueError("Empty job description")
     files={"baseline":baseline,"final":final}
@@ -207,10 +185,10 @@ def compare(baseline,final,jd,output):
         for label,version in mapping.items():
             data=base64.b64encode(files[version].read_bytes()).decode()
             parts.extend([{"text":"Resume "+label},{"inlineData":{"mimeType":"application/pdf","data":data}},{"text":texts[version]}])
-        result=gemini(prompt("compare"),parts)
+        result=ask(config,"compare",prompt("compare"),parts)
         check_round(result,job,{k:texts[v] for k,v in mapping.items()})
         decision=result["overall"]
         picks.append(mapping.get(decision["winner"],"tie") if decision["confidence"]!="low" else "uncertain")
         rounds.append({"assignment":mapping,"review":result})
     verdict=picks[0] if picks[0]==picks[1] else "uncertain"
-    save(output,{"jd":digest(jd),"baseline":digest(baseline),"final":digest(final),"model":os.environ["GEMINI_MODEL"],"verdict":verdict,"rounds":rounds})
+    save(output,{"jd":digest(jd),"baseline":digest(baseline),"final":digest(final),"model":identity(config or {}, "compare"),"verdict":verdict,"rounds":rounds})

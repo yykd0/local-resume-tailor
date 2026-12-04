@@ -1,6 +1,6 @@
-# Local Resume Tailor · 本地简历定制
+# 简历定制工具
 
-把一份经历母稿按岗位说明整理成可编辑的 Word 和同版 PDF。支持中文和英文。离线模式保留原句，按岗位相关词调整每段经历内的要点顺序，并输出 JD 与经历的匹配线索。接入自己的 Gemini 账号后，可以让模型改写首稿、逐句审阅、匿名比较整页。项目以命令行运行，适合个人电脑、服务器和容器。
+根据你的实际经历与目标岗位 JD，针对性定制简历，并导出可编辑的 Word 和同版 PDF。支持中文和英文。离线模式保留原句，按岗位相关词调整每段经历内的要点顺序，并输出 JD 与经历的匹配线索。接入自己选择的模型或审稿服务后，可以让模型改写首稿、逐句审阅、匿名比较整页。项目以命令行运行，适合个人电脑、服务器和容器。
 
 ## 用虚构示例跑一次
 
@@ -48,9 +48,24 @@ docker run --rm -v "${PWD}:/work" local-resume-tailor verify --master work/draft
 6. 对最终输出运行 `verify`，再人工检查实际页面、项目链接和网申解析效果。`verified` 仅表示当前文件和母稿通过技术核对。
 7. 按需要交付 Word/PDF。线下使用者可以自行完成内容复核，系统不自动投递。
 
-### 可选 Gemini 审阅
+### 可配置的模型与独立审稿
 
-在运行环境中配置 `GEMINI_API_KEY` 和账户可用的 `GEMINI_MODEL`。在线步骤向 Google Gemini 官方接口发送材料。逐句审稿发送 PDF 提取文字、JD 和可选岗位分析；盲评发送两份完整 PDF（包括照片）、提取文字及 JD。容器可通过两个 `-e` 参数传入已有环境变量。离线命令无需密钥。
+使用 `--config examples/config.json`（放在子命令前）或环境变量 `RESUME_TAILOR_CONFIG`。分别配置 models.tailor、models.review、models.compare，models.default 作为默认值。未配置时继续读取 GEMINI_API_KEY 和 GEMINI_MODEL。配置文件只保存密钥的环境变量名称。在线步骤会向所选服务发送相应简历信息；离线步骤无需模型。
+
+| provider | 适用接口 |
+|---|---|
+| openai | OpenAI-compatible Chat Completions，例如 OpenAI、DeepSeek、Qwen、Ollama；填写模型 ID、base_url、api_key_env（本地无密钥可省略）。不支持 JSON mode 时设 json_mode=false。 |
+| gemini | Gemini generateContent API，支持自定义 base_url。 |
+| anthropic | Claude Messages API。 |
+| custom | 任意模型、审稿服务或本地评分器，adapter 指定 Python module:function，签名为 (instruction, parts, settings) -> dict。 |
+
+parts 为包含 text 或 inlineData（base64 PDF）的列表。自定义审稿器需返回相应提示词规定的 JSON 结构。所有结果仍经过现有校验。整页对比需要模型能够读取 PDF；OpenAI-compatible 和 Anthropic 适配器须显式设置 supports_pdf=true，并确认具体模型及服务支持 PDF 输入。文本模型可进行逐句审稿。
+
+### 任意来源的模板
+
+使用 `--template placeholder --source your-layout.docx` 载入任意自行设计或合法获取的 Word 模板。在 Word 正文、表格或页眉页脚放置占位符，每个占位符须在一个连续文本格式区间内。姓名、联系方式使用 `{{name}}`、`{{contact}}`；各栏目使用 `{{edu}}`、`{{exp}}`、`{{venture}}`、`{{project}}`、`{{lead}}`、`{{skills}}`、`{{other}}`；照片位置可用 `{{photo}}`。栏目内容按母稿展开，保留占位符文字样式与页面结构。
+
+自定义模板来源可在配置的 templates 中注册名字和 adapter（Python module:function）。签名为 (master, source, photo, output, settings) -> None，负责取得合法模板并生成 output 指定的 DOCX。随后统一导出 PDF、检查页数与文字完整性。第三方模板 API、其他文档引擎或动态模板库均可通过这个接口接入。仅安装和配置可信适配器。任意没有占位符的现成 Word 需要相应映射或适配器。
 
 ```sh
 resume-tailor review --master work/draft/master.json --pdf work/resume/resume.pdf --jd examples/job.txt --analysis work/draft/analysis.json --out work/first-review.json
